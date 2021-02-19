@@ -97,7 +97,7 @@ Operating mode
 - ARM은 범용 레지스터 31개 -> 여러 동작 모드가 공유해야 함
 - 상태 레지스터는 6개 -> 여러 동작 모드가 공유해야 함
 
-<img src="C:\Users\ansgp\AppData\Roaming\Typora\typora-user-images\image-20210219211210095.png" alt="image-20210219211210095" style="zoom:150%;" />
+![image-status_mode](https://user-images.githubusercontent.com/75727995/108508081-9dd25900-72fe-11eb-89ca-0e0dcc517e57.png)
 
 - 각 동작 모드 별 직접 접근 가능한 레지스터: R0 ~ R15, CPSR
 - R0 ~ R12는  범용 레지스터, R13 ~ R15는 특수 목적 레지스터

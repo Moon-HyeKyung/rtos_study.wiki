@@ -118,7 +118,7 @@ Operating mode
 
 ### < elf 란? > 
 
-<img src="C:\Users\ansgp\AppData\Roaming\Typora\typora-user-images\image-20210219193106072.png" alt="image-20210219193106072" style="zoom:150%;" />
+![image-elf](https://user-images.githubusercontent.com/75727995/108507936-65cb1600-72fe-11eb-9b54-4921c60e9c8c.png)
 
 - Excutable and Linking Format의 약자 -> 실행 파일 형식
 - elf파일 형식은 두 부분으로 구분

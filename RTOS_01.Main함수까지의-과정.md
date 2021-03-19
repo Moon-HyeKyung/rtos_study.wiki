@@ -3,7 +3,9 @@
 1. 어셈블리어(Assembly), 링커스크립트(Linker Script)가 RTOS 프로젝트에서 하는 역할 파악
 2. Register, Exception, ELF의 의미 파악   
 3. Makefile의 역할 파악   
-   
+<br/>
+<br/>
+
 # Step 1. 리셋 벡터
 ### 리셋 벡터란?
 

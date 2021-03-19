@@ -79,14 +79,93 @@ SECTIONS
 	}
 }
 ```
+> ENTRY(A): 시작 위치의 심벌을 지정.(ex: ENTRY(vector_start) -> vector_start를 시작위치로)   
+> SECTIONS{}: 해당 블록이 섹션 배치 설정 정보를 가지고 있음.
+> .-0x0: 첫 번째 섹션이 메모리 주소 0x00000000에 위치   
+> *(vector_start):.text 섹션의 맨 처음에 저장되므로 0x00000000에 위치
 
-> 1번째 줄의 ENTRY는 시작 위치의 심벌을 지정합니다. 즉, vector_start 파일의 맨 앞으로 위치합니다.
-> 2번째 줄의 SECTIONS은 블록이 섹션 배치 설정 정보를 가지고 있는 것이라고 알려주는 것입니다.
-> 4번째 줄의 .-0x0은 첫 번째 섹션이 메모리 주소 0x00000000에 위치한다는 것을 알려줍니다.
-> 8번째 줄의  *(vector_start)은 가장 먼저 위치한 .text 섹션의 맨 처음에 저장되므로 0x00000000에 위치하게 됩니다.
+
+# Step 4. Compile & Link
+
+```bash
+$ arm-none-eabi-as -march=armv7-a -mcpu=cortex-a8 -o Entry.o ./Entry.S
+$ arm-none-eabi-objcopy -O binary Entry.o Entry.bin
+$ hexdump Entry.bin
+```
+> Entry.S 파일을 컴파일
+
+```bash
+$ arm-none-eabi-ld -n -T ./ios.ld -nostdlib -o ios.axf boot/Entry.o
+$ arm-none-eabi-objdump -D ios.axf
+```
+> Entry.o(컴파일한 파일)을 링커로 실행파일 생성
 
 
-# Step 3. MakeFile 
+# Step 5. Makefile 
+### Makefile이란?
+![makefile](https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2F9d76c0ba-d660-4bd2-837d-36a41184f26a%2FUntitled.png?table=block&id=ddc49eb8-0994-4711-a26f-adac5c3ec2d0&width=1640&userId=972842fb-bd14-40a2-b1b1-ca8537a54909&cache=v2)
+- 컴파일과 링킹 과정 등 빌드과정의 자동화를 도와주는 파일
+- ex) arm-none-eabi-as로 컴파일하고 arm-none-eabi-ld로 링킹하는 과정을 makefile을 통해서 빌드 자동화
+
+```makefile
+ARCH = armv7-a
+MCPU = cortex-a8
+
+CC = arm-none-eabi-gcc
+AS = arm-none-eabi-as
+LD = arm-none-eabi-ld
+OC = arm-none-eabi-objcopy
+
+LINKER_SCRIPT = ./ios.ld
+
+ASM_SRCS = $(wildcard boot/*.S)
+ASM_OBJS = $(patsubst boot/%.S, build/%.o, $(ASM_SRCS))
+
+ios = build/ios.axf
+ios_bin = build/ios.bin
+
+.PHONY: all clean run debug gdb kill
+
+all: $(ios)
+
+clean:
+	@rm -rf build
+
+run: $(ios)
+	qemu-system-arm -M realview-pb-a8 -kernel $(ios)
+
+debug: $(ios)
+	qemu-system-arm -M realview-pb-a8 -kernel $(ios) -S -gdb tcp::1234,ipv4
+
+gdb:
+	gdb-multiarch
+
+kill:
+	kill -9 `ps aux | grep 'qemu' | awk 'NR==1{print $$2}'`
+
+$(ios) : $(ASM_OBJS) $(LINKER_SCRIPT)
+	$(LD) -n -T $(LINKER_SCRIPT) -o $(ios) $(ASM_OBJS)
+	$(OC) -O binary $(ios) $(ios_bin)
+
+build/%.o: boot/%.S
+	mkdir -p $(shell dirname $@)
+	$(AS) -march=$(ARCH) -mcpu=$(MCPU) -g -o $@ $<
+```
+> **/Makefile**
+
+다음 명령어로 빌드와 실행을 간단하게 할 수 있음
+```bash
+# 빌드
+make all
+# QEMU 실행
+make run
+# QEMU 디버깅 실행
+make debug
+# 빌드 파일 삭제
+make clean
+# QEMU 강제 종료
+make kill
+```
 # Step 4. 메모리 구조  
 # Step 5. Exception Table
 # Step 6. Main
